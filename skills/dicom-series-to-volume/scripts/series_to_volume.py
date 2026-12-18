@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,10 +16,22 @@
 
 """DICOM-series-to-volume skill.
 
-Reads a single-series DICOM directory, sorts by ImagePositionPatient z,
-applies RescaleSlope / RescaleIntercept, builds a NIfTI affine from
-ImageOrientationPatient + PixelSpacing + slice spacing, writes .nii.gz
-plus a JSON summary that includes the resulting axcodes.
+Usage:
+    python scripts/series_to_volume.py DICOM_DIR --output volume.nii.gz
+
+Arguments:
+    DICOM_DIR should contain one CT series. The converter reports the modality
+    and number of distinct series identifiers without enforcing either.
+    --output defaults to a .nii.gz file beside the input directory.
+
+Output:
+    Sorts slices by ImagePositionPatient along the slice normal, applies
+    RescaleSlope and RescaleIntercept, and writes a NIfTI if shapes agree.
+    Prints JSON with geometry, intensity range and selected DICOM headers.
+
+Exit codes:
+    0 after processing, including shape mismatches with a null output path.
+    2 for invalid arguments, missing slices or geometry, or pixel decode errors.
 
 Engineering verification only. Not a vetted clinical converter.
 """
